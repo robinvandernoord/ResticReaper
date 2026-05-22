@@ -13,7 +13,6 @@ pub async fn wipe_repository(req: WipeRequest) -> Result<WipeOutcome, ReaperErro
     if req.options.dry {
         return Ok(WipeOutcome {
             contents_deleted: false,
-            warnings: vec![],
         });
     }
 
@@ -23,6 +22,5 @@ pub async fn wipe_repository(req: WipeRequest) -> Result<WipeOutcome, ReaperErro
 
     Ok(WipeOutcome {
         contents_deleted: true,
-        warnings: vec![], // fixme: when to fill ?
     })
 }

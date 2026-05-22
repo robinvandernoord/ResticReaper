@@ -48,10 +48,14 @@ class LocalConfig(t.TypedDict):
 BackendConfig = S3Config | SwiftConfig | SftpConfig | LocalConfig
 
 
+class WipeOutcome(t.TypedDict):
+    contents_deleted: bool
+
+
 async def wipe_repository(
     dry: bool = False,
     **config: BackendConfig,
-):
+) -> WipeOutcome:
     return await _wipe_repository(
         config,
         dry=dry,
@@ -61,7 +65,7 @@ async def wipe_repository(
 def wipe_repository_sync(
     dry: bool = False,
     **config: BackendConfig,
-):
+) -> WipeOutcome:
     return asyncio.run(wipe_repository(dry=dry, **config))
 
 
@@ -72,6 +76,7 @@ __all__ = [
     "S3Config",
     "SftpConfig",
     "SwiftConfig",
+    "WipeOutcome",
     "wipe_repository",
     "wipe_repository_sync",
 ]

@@ -113,14 +113,12 @@ pub struct WipeRequest {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub struct WipeOutcome {
     pub contents_deleted: bool,
-    pub warnings: Vec<String>,
 }
 
 impl WipeOutcome {
     pub const fn new() -> Self {
         Self {
             contents_deleted: false,
-            warnings: Vec::new(),
         }
     }
 }
