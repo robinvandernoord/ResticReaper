@@ -95,22 +95,6 @@ jobs:
           name: wheels-arm64-macos
           path: target/wheels/
 
-  x64-windows:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - uses: astral-sh/setup-uv@v5
-      - run: uv pip install maturin
-      - run: rustup update
-      - run: maturin build --release --strip --target x86_64-pc-windows-msvc
-      - uses: actions/upload-artifact@v4
-        with:
-          name: wheels-x64-windows
-          path: target/wheels/
-
   sdist-and-upload:
     runs-on: ubuntu-24.04
     needs:
@@ -119,7 +103,6 @@ jobs:
       - arm64-linux-gnu
       - arm64-linux-musl
       - arm64-macos
-      - x64-windows
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
