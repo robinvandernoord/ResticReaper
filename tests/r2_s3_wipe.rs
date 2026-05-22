@@ -19,8 +19,8 @@ async fn r2_s3_wipe_deletes_files_under_root_only() -> anyhow::Result<()> {
     dotenvy::dotenv()?;
 
     let endpoint = env_required("R2_ENDPOINT").or_else(|| {
-        let account_id =
-            env_required("R2_ACCOUNT_ID").unwrap_or_else(|| "91ae6bcdb5d8535ef6144860ea32fa09".to_string());
+        let account_id = env_required("R2_ACCOUNT_ID")
+            .unwrap_or_else(|| "91ae6bcdb5d8535ef6144860ea32fa09".to_string());
         Some(format!("https://{account_id}.r2.cloudflarestorage.com"))
     });
     let endpoint = endpoint.expect("missing R2_ENDPOINT");
@@ -52,7 +52,6 @@ async fn r2_s3_wipe_deletes_files_under_root_only() -> anyhow::Result<()> {
         root: Some(test_root.clone()), // <- different
     };
 
-
     let full_op: Operator = full_config.try_into()?;
 
     let pack_path = format!("{test_root}/data/pack-a");
@@ -64,7 +63,7 @@ async fn r2_s3_wipe_deletes_files_under_root_only() -> anyhow::Result<()> {
 
     let req = WipeRequest {
         backend: WipeBackend::S3,
-        config: WipeConfig::S3(test_config),
+        config: WipeConfig::S3(Box::new(test_config)),
         options: WipeOptions { dry: false },
     };
 

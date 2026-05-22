@@ -4,11 +4,11 @@ use opendal::Operator;
 use opendal::services::S3 as S3Builder;
 
 impl From<&S3Config> for S3Builder {
-    fn from(value: &S3Config) -> S3Builder {
+    fn from(value: &S3Config) -> Self {
         let region = value.region.as_deref().unwrap_or("auto");
         let root = value.root.as_deref().unwrap_or("/");
 
-        S3Builder::default()
+        Self::default()
             .root(root)
             .region(region)
             .endpoint(&value.endpoint)

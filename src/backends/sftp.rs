@@ -1,13 +1,13 @@
 use crate::error::ReaperError;
 use crate::model::SftpConfig;
-use opendal::services::Sftp as SftpBuilder;
 use opendal::Operator;
+use opendal::services::Sftp as SftpBuilder;
 
 impl From<&SftpConfig> for SftpBuilder {
-    fn from(value: &SftpConfig) -> SftpBuilder {
+    fn from(value: &SftpConfig) -> Self {
         let root = value.root.as_deref().unwrap_or("/");
 
-        let mut builder = SftpBuilder::default()
+        let mut builder = Self::default()
             .endpoint(&value.endpoint)
             .user(&value.user)
             .root(root)

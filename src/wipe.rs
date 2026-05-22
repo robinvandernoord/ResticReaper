@@ -17,7 +17,7 @@ pub async fn wipe_repository(req: WipeRequest) -> Result<WipeOutcome, ReaperErro
         });
     }
 
-    let op = req.config.try_into()?;
+    let op = req.resolve_operator().await?;
 
     empty_repo_with_opendal(op).await?;
 

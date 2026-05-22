@@ -22,6 +22,24 @@ opendal = {
     features = ["services-s3", "services-swift", "services-sftp", "services-fs", "reqwest-rustls-tls"],
 }
 anyhow = "1.0.102"
+reqwest = { version = "0.13", default-features = false, features = ["json"] }
 
 [dev-dependencies]
 dotenvy = "0.15"
+
+[lints.clippy]
+# categories:
+pedantic = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+cargo = { level = "warn", priority = -1 }
+# specific ones:
+module_name_repetitions = "allow"
+future_not_send = "allow"
+struct_excessive_bools = "allow"
+fn_params_excessive_bools = "allow"
+cast_possible_wrap = "allow"
+cast_possible_truncation = "allow"
+multiple_crate_versions = "allow"
+missing_errors_doc = "allow"
+must_use_candidate = "allow"
+unused_self = "allow"

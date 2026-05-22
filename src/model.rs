@@ -61,9 +61,20 @@ pub struct S3Config {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SwiftConfig {
-    pub endpoint: String,
+    pub endpoint: Option<String>,
     pub container: String,
-    pub token: String,
+    pub token: Option<String>,
+    pub auth_url: Option<String>,
+    pub project_id: Option<String>,
+    pub project_name: Option<String>,
+    pub project_domain_name: Option<String>,
+    pub project_domain_id: Option<String>,
+    pub region_name: Option<String>,
+    pub username: Option<String>,
+    pub password: Option<String>,
+    pub user_domain_name: Option<String>,
+    pub user_domain_id: Option<String>,
+    pub interface: Option<String>,
     pub root: Option<String>,
 }
 
@@ -86,10 +97,10 @@ pub struct LocalConfig {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum WipeConfig {
-    S3(S3Config),
-    Swift(SwiftConfig),
-    Sftp(SftpConfig),
-    Local(LocalConfig),
+    S3(Box<S3Config>),
+    Swift(Box<SwiftConfig>),
+    Sftp(Box<SftpConfig>),
+    Local(Box<LocalConfig>),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -106,7 +117,7 @@ pub struct WipeOutcome {
 }
 
 impl WipeOutcome {
-    pub fn new() -> Self {
+    pub const fn new() -> Self {
         Self {
             contents_deleted: false,
             warnings: Vec::new(),
@@ -115,7 +126,7 @@ impl WipeOutcome {
 }
 
 impl WipeConfig {
-    pub fn backend(&self) -> WipeBackend {
+    pub const fn backend(&self) -> WipeBackend {
         match self {
             Self::S3(_) => WipeBackend::S3,
             Self::Swift(_) => WipeBackend::Swift,
@@ -125,15 +136,29 @@ impl WipeConfig {
     }
 }
 
+impl WipeRequest {
+    pub async fn resolve_operator(&self) -> Result<Operator, ReaperError> {
+        match &self.config {
+            WipeConfig::S3(config) => config.as_ref().try_into(),
+            WipeConfig::Swift(config) => {
+                let resolved = crate::backends::swift::resolve_config(config.as_ref()).await?;
+                (&resolved).try_into()
+            }
+            WipeConfig::Sftp(config) => config.as_ref().try_into(),
+            WipeConfig::Local(config) => config.as_ref().try_into(),
+        }
+    }
+}
+
 impl TryInto<Operator> for WipeConfig {
     type Error = ReaperError;
 
     fn try_into(self) -> Result<Operator, Self::Error> {
         match &self {
-            WipeConfig::S3(config) => config.try_into(),
-            WipeConfig::Swift(config) => config.try_into(),
-            WipeConfig::Sftp(config) => config.try_into(),
-            WipeConfig::Local(config) => config.try_into(),
+            Self::S3(config) => config.as_ref().try_into(),
+            Self::Swift(config) => config.as_ref().try_into(),
+            Self::Sftp(config) => config.as_ref().try_into(),
+            Self::Local(config) => config.as_ref().try_into(),
         }
     }
 }

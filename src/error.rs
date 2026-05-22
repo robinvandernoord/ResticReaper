@@ -68,7 +68,7 @@ impl ReaperError {
         Self::new(ReaperErrorKind::Internal, message)
     }
 
-    pub fn category(&self) -> &'static str {
+    pub const fn category(&self) -> &'static str {
         match self.kind {
             ReaperErrorKind::Validation => "Validation",
             ReaperErrorKind::Unsupported => "Unsupported",
@@ -79,40 +79,34 @@ impl ReaperError {
         }
     }
 
-    pub fn backend(&self) -> Option<&WipeBackend> {
+    pub const fn backend(&self) -> Option<&WipeBackend> {
         self.backend.as_ref()
     }
 
     pub fn message(&self) -> String {
         match self.kind {
-            ReaperErrorKind::Unsupported => {
-                if let Some(capability) = &self.capability {
-                    format!("backend does not support `{capability}`")
-                } else {
-                    self.message.clone()
-                }
-            }
-            ReaperErrorKind::DeleteFailed => {
-                if let Some(target) = &self.target {
-                    format!("{target}: {}", self.message)
-                } else {
-                    self.message.clone()
-                }
-            }
+            ReaperErrorKind::Unsupported => self.capability.as_ref().map_or_else(
+                || self.message.clone(),
+                |capability| format!("backend does not support `{capability}`"),
+            ),
+            ReaperErrorKind::DeleteFailed => self.target.as_ref().map_or_else(
+                || self.message.clone(),
+                |target| format!("{target}: {}", self.message),
+            ),
             _ => self.message.clone(),
         }
     }
-
-    pub fn with_backend(mut self, backend: WipeBackend) -> Self {
+    #[must_use]
+    pub const fn with_backend(mut self, backend: WipeBackend) -> Self {
         self.backend = Some(backend);
         self
     }
-
+    #[must_use]
     pub fn with_target<S: Into<String>>(mut self, target: S) -> Self {
         self.target = Some(target.into());
         self
     }
-
+    #[must_use]
     pub fn with_capability<S: Into<String>>(mut self, capability: S) -> Self {
         self.capability = Some(capability.into());
         self
@@ -121,7 +115,7 @@ impl ReaperError {
 
 impl From<opendal::Error> for ReaperError {
     fn from(value: Error) -> Self {
-        ReaperError::validation(format!("opendal {:?}: {}", value.kind(), value))
+        Self::validation(format!("opendal {:?}: {}", value.kind(), value))
     }
 }
 
@@ -134,12 +128,12 @@ impl From<ReaperError> for PyErr {
         let msg = format!("{backend_prefix}{}", value.message());
 
         match value.kind {
-            ReaperErrorKind::Validation => PyErr::new::<PyValueError, _>(msg),
-            ReaperErrorKind::Unsupported => PyErr::new::<PyNotImplementedError, _>(msg),
-            ReaperErrorKind::Auth => PyErr::new::<PyPermissionError, _>(msg),
-            ReaperErrorKind::Connectivity => PyErr::new::<PyConnectionError, _>(msg),
-            ReaperErrorKind::DeleteFailed => PyErr::new::<PyRuntimeError, _>(msg),
-            ReaperErrorKind::Internal => PyErr::new::<PyException, _>(msg),
+            ReaperErrorKind::Validation => Self::new::<PyValueError, _>(msg),
+            ReaperErrorKind::Unsupported => Self::new::<PyNotImplementedError, _>(msg),
+            ReaperErrorKind::Auth => Self::new::<PyPermissionError, _>(msg),
+            ReaperErrorKind::Connectivity => Self::new::<PyConnectionError, _>(msg),
+            ReaperErrorKind::DeleteFailed => Self::new::<PyRuntimeError, _>(msg),
+            ReaperErrorKind::Internal => Self::new::<PyException, _>(msg),
         }
     }
 }

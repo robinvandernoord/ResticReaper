@@ -4,8 +4,8 @@ use opendal::Operator;
 use opendal::services::Fs as LocalBuilder;
 
 impl From<&LocalConfig> for LocalBuilder {
-    fn from(value: &LocalConfig) -> LocalBuilder {
-        let mut builder = LocalBuilder::default().root(&value.root);
+    fn from(value: &LocalConfig) -> Self {
+        let mut builder = Self::default().root(&value.root);
         if let Some(atomic_write_dir) = &value.atomic_write_dir {
             builder = builder.atomic_write_dir(atomic_write_dir);
         }
