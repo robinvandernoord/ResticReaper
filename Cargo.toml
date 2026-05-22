@@ -29,6 +29,14 @@ reqwest = { version = "0.13", default-features = false, features = ["json"] }
 [dev-dependencies]
 dotenvy = "0.15"
 
+[profile.release]
+#opt-level = 'z'     # Optimize for size
+opt-level = 3
+lto = true          # Enable link-time optimization
+codegen-units = 1   # Reduce number of codegen units to increase optimizations
+panic = 'abort'     # Abort on panic
+strip = true        # Strip symbols from binary*
+
 [lints.clippy]
 # categories:
 pedantic = { level = "warn", priority = -1 }
