@@ -4,8 +4,16 @@ build-backend = "maturin"
 
 [project]
 name = "restic-reaper"
-version = "0.1.0"
+dynamic = ["version"]
+
+description = "Python bindings and helpers for wiping data in restic-compatible backends."
 requires-python = ">=3.8"
+readme = "README.md"
+license = "MIT"
+keywords = ["restic", "backup", "storage", "opendal"]
+
+[project.urls]
+Repository = "https://github.com/robinvandernoord/ResticReaper"
 
 [tool.maturin]
 python-source = "python"

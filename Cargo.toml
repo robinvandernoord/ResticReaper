@@ -1,7 +1,13 @@
 [package]
 name = "ResticReaper"
-version = "0.1.0"
+version = "0.0.0"
 edition = "2024"
+description = "Python bindings and helpers for wiping data in restic-compatible backends."
+license = "MIT"
+repository = "https://github.com/robinvandernoord/ResticReaper"
+readme = "README.md"
+keywords = ["restic", "backup", "python", "storage", "opendal"]
+categories = ["api-bindings", "command-line-utilities"]
 
 [lib]
 name = "restic_reaper"
@@ -16,11 +22,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", features = ["full"] }
 thiserror = "2"
-opendal = {
-    version = "0.56",
-    default-features = false,
-    features = ["services-s3", "services-swift", "services-sftp", "services-fs", "reqwest-rustls-tls"],
-}
+opendal = { version = "0.56", default-features = false, features = ["services-s3", "services-swift", "services-sftp", "services-fs", "reqwest-rustls-tls"] }
 anyhow = "1.0.102"
 reqwest = { version = "0.13", default-features = false, features = ["json"] }
 
