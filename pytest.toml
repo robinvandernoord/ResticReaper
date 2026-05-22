@@ -1,0 +1,5 @@
+[pytest]
+asyncio_mode = "auto"
+markers = [
+  "rust: runs cargo-based Rust tests",
+]

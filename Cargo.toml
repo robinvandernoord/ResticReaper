@@ -1,0 +1,27 @@
+[package]
+name = "ResticReaper"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "restic_reaper"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# note - pyo3 and pyo3-asyncio MUST Have the same version!
+pyo3 = { version = "0.20", features = ["abi3-py38", "extension-module", "serde"] }
+pyo3-asyncio = { version = "0.20", features = ["tokio-runtime"] }
+pythonize = "0.20"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+thiserror = "2"
+opendal = {
+    version = "0.56",
+    default-features = false,
+    features = ["services-s3", "services-swift", "services-sftp", "services-fs", "reqwest-rustls-tls"],
+}
+anyhow = "1.0.102"
+
+[dev-dependencies]
+dotenvy = "0.15"

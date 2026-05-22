@@ -1,0 +1,15 @@
+[build-system]
+requires = ["maturin>=1.8,<2"]
+build-backend = "maturin"
+
+[project]
+name = "restic-reaper"
+version = "0.1.0"
+requires-python = ">=3.8"
+
+[tool.maturin]
+python-source = "python"
+module-name = "restic_reaper._restic_reaper"
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-asyncio", "python-dotenv"]
